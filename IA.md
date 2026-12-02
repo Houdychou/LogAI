@@ -6,4 +6,4 @@ Demande : Rédiger un README pour le projet LogAI.
 Gardé   : La présentation, les objectifs et les technologies envisagées.
 Corrigé : Aucune correction.
 Rejeté  : Aucun élément.
-Commit  : À compléter après le commit.
+Commit  : db1fa11
