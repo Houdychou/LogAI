@@ -22,4 +22,4 @@ dictionnaire en paramètre pour éviter une dépendance
 
 Rejeté  : Aucun élément.
 
-Commit  : à compléter.
+Commit  : 40ee400
