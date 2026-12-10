@@ -5,7 +5,6 @@ from dotenv import load_dotenv
 load_dotenv()
 
 groq_key = os.getenv('GROQ_KEY')
-print("GROQ_KEY:", groq_key)
 
 with open('logs.json', 'r') as file:
     data = json.load(file)
