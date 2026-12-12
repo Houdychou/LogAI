@@ -1,13 +1,30 @@
 import json
 import os
 from dotenv import load_dotenv
-
-load_dotenv()
-
-groq_key = os.getenv('GROQ_KEY')
+from groq import Groq
 
 with open('logs.json', 'r') as file:
     data = json.load(file)
+
+load_dotenv()
+
+client = Groq(
+    api_key=os.environ.get("GROQ_KEY"),
+)
+
+chat_completion = client.chat.completions.create(
+model='openai/gpt-oss-120b', 
+messages=[{
+            "role": "system", 
+           "content": "Hello!"
+           },
+           {
+               "role": "user",
+               "content": f"Analyse les logs windows suivants. Identifie les comportements suspects. Distingue les faits des hypothèses et indique le niveau de risque et propose des recommandations. {json.dumps(data)}"
+           }
+        ])
+
+print(chat_completion.choices[0].message.content)
 
 ## Compte le nombre d'échecs de connexion par adresse IP
 def count_failed_logins_by_ip(data):
