@@ -12,19 +12,21 @@ client = Groq(
     api_key=os.environ.get("GROQ_KEY"),
 )
 
-chat_completion = client.chat.completions.create(
-model='openai/gpt-oss-120b', 
-messages=[{
-            "role": "system", 
-           "content": "Hello!"
-           },
-           {
-               "role": "user",
-               "content": f"Analyse les logs windows suivants. Identifie les comportements suspects. Distingue les faits des hypothèses et indique le niveau de risque et propose des recommandations. {json.dumps(data)}"
-           }
-        ])
-
-print(chat_completion.choices[0].message.content)
+def analyze_logs_with_ai(data, model):
+    chat_completion = client.chat.completions.create(
+        model=model,
+        messages=[
+            {
+                "role": "system",
+                "content": "Tu es un analyste en cybersécurité. Ta tâche est d'analyser les logs Windows fournis et d'identifier tout comportement suspect. Distingue les faits des hypothèses, indique le niveau de risque et propose des recommandations pour améliorer la sécurité."
+            },
+            {
+                "role": "user",
+                "content": f"Analyse les logs Windows suivants : {json.dumps(data)}. Propose des recommandations, indique le niveau de risque et distingue et explique concrétement ce qu'on peut en déduire."
+            }
+        ]
+    )
+    return chat_completion.choices[0].message.content
 
 ## Compte le nombre d'échecs de connexion par adresse IP
 def count_failed_logins_by_ip(data):

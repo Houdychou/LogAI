@@ -26,4 +26,4 @@ dictionnaire en paramètre pour éviter une dépendance
 - Gardé : La structure de l'appel API, la séparation des rôles `system` et `user`, ainsi que les instructions d'analyse des logs.
 - Corrigé : La syntaxe du paramètre `model`.
 - Rejeté : rien
-- Commit : à compléter
+- Commit : e86b82d
