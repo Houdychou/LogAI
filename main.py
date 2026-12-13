@@ -3,22 +3,21 @@ import os
 from dotenv import load_dotenv
 from groq import Groq
 
-with open('logs.json', 'r') as file:
-    data = json.load(file)
-
 load_dotenv()
 
-client = Groq(
-    api_key=os.environ.get("GROQ_KEY"),
-)
+MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
 
 def analyze_logs_with_ai(data, model):
+    # Le client est créé ici pour qu'aucun appel API n'ait lieu à l'import du fichier
+    client = Groq(
+        api_key=os.environ.get("GROQ_KEY"),
+    )
     chat_completion = client.chat.completions.create(
         model=model,
         messages=[
             {
                 "role": "system",
-                "content": "Tu es un analyste en cybersécurité. Ta tâche est d'analyser les logs Windows fournis et d'identifier tout comportement suspect. Distingue les faits des hypothèses, indique le niveau de risque et propose des recommandations pour améliorer la sécurité."
+                "content": "Tu es un analyste en cybersécurité. Ta tâche est d'analyser les logs Windows fournis et d'identifier tout comportement suspect. Distingue les faits des hypothèses, indique le niveau de risque et propose des recommandations pour améliorer la sécurité. Ne présente jamais une hypothèse comme une attaque confirmée."
             },
             {
                 "role": "user",
@@ -48,8 +47,6 @@ def count_failed_logins(data):
             count += 1
     return count
 
-dict_failed_logins = count_failed_logins_by_ip(data)
-
 def detect_suspicious_ips(dict_failed_logins):
     suspicious_ips = []
     for ip, count in dict_failed_logins.items():
@@ -57,6 +54,15 @@ def detect_suspicious_ips(dict_failed_logins):
             suspicious_ips.append(ip)
     return suspicious_ips
 
-print("Nombre d'échecs de connexion : ", count_failed_logins(data))
-print("Échecs de connexion par adresse IP : ", dict_failed_logins)
-print("Adresses IP suspectes : ", detect_suspicious_ips(dict_failed_logins))
+# Ce bloc ne s'exécute qu'avec "python main.py", pas quand app.py importe ce fichier
+if __name__ == "__main__":
+    with open('logs.json', 'r') as file:
+        data = json.load(file)
+
+    analyzed_logs = analyze_logs_with_ai(data, model="openai/gpt-oss-120b")
+    print(analyzed_logs)
+
+    dict_failed_logins = count_failed_logins_by_ip(data)
+    print("Nombre d'échecs de connexion : ", count_failed_logins(data))
+    print("Échecs de connexion par adresse IP : ", dict_failed_logins)
+    print("Adresses IP suspectes : ", detect_suspicious_ips(dict_failed_logins))

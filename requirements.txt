@@ -1,1 +1,4 @@
-dotenv
+flask
+groq
+python-dotenv
+markdown-it-py

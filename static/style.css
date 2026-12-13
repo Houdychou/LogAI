@@ -1,0 +1,61 @@
+/* Thème sombre inspiré des consoles SOC (complète le thème sombre de Bootstrap) */
+
+body {
+    background-color: #0d1117;
+}
+
+.navbar,
+.card {
+    background-color: #161b22;
+}
+
+.table {
+    --bs-table-bg: transparent;
+}
+
+.label {
+    color: #8b949e;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+/* Cartes de statistiques : barre colorée à gauche selon le niveau de risque */
+.stat {
+    border-left: 4px solid #30363d;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 600;
+}
+
+.stat-warning {
+    border-left-color: #d29922;
+}
+
+.stat-danger {
+    border-left-color: #f85149;
+}
+
+.stat-danger .stat-value {
+    color: #f85149;
+}
+
+/* Réponse du LLM */
+.markdown table {
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.markdown th,
+.markdown td {
+    border: 1px solid #30363d;
+    padding: 0.4rem;
+}
+
+.markdown h2,
+.markdown h3 {
+    font-size: 1.1rem;
+    color: #58a6ff;
+}

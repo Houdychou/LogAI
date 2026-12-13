@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LogAI</title>
+    <!-- integrity : le navigateur refuse le fichier s'il a été modifié sur le CDN -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<nav class="navbar border-bottom">
+    <div class="container-xl">
+        <span class="navbar-brand fw-semibold">
+            LogAI <span class="text-secondary fw-normal fs-6 ms-2">Console d'analyse de logs Windows</span>
+        </span>
+    </div>
+</nav>
+
+<main class="container-xl py-4">
+
+    <!-- Formulaire -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form action="/analyse" method="post" enctype="multipart/form-data" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label for="logfile" class="form-label label">Fichier de logs (JSON)</label>
+                    <input class="form-control" type="file" id="logfile" name="logfile" accept=".json" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="model" class="form-label label">Modèle d'IA (Groq)</label>
+                    <select class="form-select" id="model" name="model">
+                        {% for model in models %}
+                            <option value="{{ model }}" {% if model == selected_model %}selected{% endif %}>{{ model }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-grid">
+                    <button type="submit" class="btn btn-primary">Lancer l'analyse</button>
+                </div>
+            </form>
+            <p class="small text-secondary mt-3 mb-0">
+                Les logs importés sont envoyés à l'API Groq : utilise des données fictives ou anonymisées.
+            </p>
+        </div>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    {% if filename %}
+        <p class="text-secondary small">Fichier : {{ filename }} · Modèle : {{ selected_model }}</p>
+
+        <!-- Statistiques -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+                <div class="card stat h-100"><div class="card-body">
+                    <div class="label">Événements</div>
+                    <div class="stat-value">{{ total_events }}</div>
+                </div></div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card stat stat-warning h-100"><div class="card-body">
+                    <div class="label">Échecs de connexion (4625)</div>
+                    <div class="stat-value">{{ failed_logins }}</div>
+                </div></div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card stat h-100"><div class="card-body">
+                    <div class="label">IP en échec</div>
+                    <div class="stat-value">{{ failed_by_ip|length }}</div>
+                </div></div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card stat stat-danger h-100"><div class="card-body">
+                    <div class="label">IP suspectes (≥ 5 échecs)</div>
+                    <div class="stat-value">{{ suspicious_ips|length }}</div>
+                </div></div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Résultats Python -->
+            <div class="col-lg-5">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between">
+                        <span class="fw-semibold">Moteur Python</span>
+                        <span class="badge text-bg-secondary">Déterministe</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="small text-secondary">Une IP est suspecte à partir de 5 échecs de connexion.</p>
+                        <table class="table table-sm">
+                            <tr>
+                                <th>Adresse IP</th>
+                                <th>Échecs</th>
+                                <th>Statut</th>
+                            </tr>
+                            {% for ip, count in failed_by_ip.items() %}
+                                <tr>
+                                    <td>{{ ip }}</td>
+                                    <td>{{ count }}</td>
+                                    <td>
+                                        {% if ip in suspicious_ips %}
+                                            <span class="badge text-bg-danger">Suspecte</span>
+                                        {% else %}
+                                            <span class="badge text-bg-warning">Sous le seuil</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Résultats IA -->
+            <div class="col-lg-7">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between">
+                        <span class="fw-semibold">Analyse du LLM</span>
+                        <span class="badge text-bg-info">Hypothèses à vérifier</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info small py-2">
+                            Les conclusions de l'IA sont des hypothèses : elles ne prouvent pas qu'une attaque a eu lieu.
+                        </div>
+                        {% if ai_error %}
+                            <div class="alert alert-warning">{{ ai_error }}</div>
+                        {% else %}
+                            <!-- |safe est possible car le HTML du LLM a été désactivé dans app.py -->
+                            <div class="markdown">{{ ai_html|safe }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    {% endif %}
+</main>
+
+<!-- Indicateur de chargement -->
+<script>
+    document.querySelector("form").addEventListener("submit", function () {
+        const button = document.querySelector("button");
+        button.disabled = true;
+        button.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Analyse en cours…';
+    });
+</script>
+</body>
+</html>
