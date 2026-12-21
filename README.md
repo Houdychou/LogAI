@@ -1,5 +1,9 @@
 # LogAI
 
+> Application Python/Flask d’analyse de logs Windows : comparaison entre un moteur déterministe à règles et une analyse contextuelle par LLM (API Groq).
+
+Projet académique individuel — Bachelor Cybersécurité, deuxième année.
+
 ## Présentation
 
 LogAI est un projet réalisé dans le cadre de ma deuxième année d'études en cybersécurité.
@@ -14,7 +18,7 @@ L'application permet de comparer ces deux approches afin d'identifier leurs avan
 ## Fonctionnalités
 
 - Importation de logs Windows au format JSON.
-- Analyse des événements 4624 et 4625.
+- Importation d'événements Windows 4624 (connexion réussie) et 4625 (échec de connexion).
 - Comptage des échecs de connexion.
 - Comptage des échecs par adresse IP.
 - Identification des IP suspectes à partir de cinq échecs de connexion.
@@ -23,6 +27,24 @@ L'application permet de comparer ces deux approches afin d'identifier leurs avan
 - Présentation des hypothèses et des recommandations.
 - Affichage des résultats dans une interface web.
 - Gestion des fichiers JSON invalides.
+
+## Fonctionnement
+
+1. Flask reçoit le fichier JSON (limité à 2 Mo) et valide le modèle sélectionné ainsi que la structure des événements.
+2. Le moteur Python compte les échecs de connexion (ID 4625), les regroupe par adresse IP et signale les IP atteignant le seuil de cinq échecs.
+3. Le LLM reçoit les événements via l'API Groq et propose des hypothèses et des recommandations.
+4. L'interface web affiche séparément les résultats calculés et la réponse du LLM pour faciliter leur comparaison.
+
+### Structure du dépôt
+
+| Fichier ou dossier | Rôle |
+|---|---|
+| `app.py` | Routes Flask, validation des données et affichage |
+| `main.py` | Règles Python et appel de l'API Groq |
+| `templates/`, `static/` | Interface web |
+| `logs.json` | Jeu de données fictif pour les essais |
+| `requirements.txt` | Dépendances Python |
+| `IA.md` | Trace des contributions de l'intelligence artificielle |
 
 ## Technologies utilisées
 
@@ -47,6 +69,8 @@ Trois modèles sont disponibles dans l'application :
 Cloner le dépôt GitHub, puis installer les dépendances :
 
 ```bash
+git clone https://github.com/Houdychou/LogAI.git
+cd LogAI
 pip install -r requirements.txt
 ```
 
@@ -75,6 +99,21 @@ http://127.0.0.1:5000
 3. Cliquer sur « Lancer l'analyse ».
 4. Consulter et comparer les résultats du moteur Python et du LLM.
 
+## Exemple de test reproductible
+
+Le fichier `logs.json`, fourni dans le dépôt, contient 9 événements fictifs. Il permet de vérifier les résultats attendus du moteur Python :
+
+| Indicateur | Résultat attendu |
+|---|---:|
+| Nombre total d'événements | 9 |
+| Échecs de connexion (4625) | 6 |
+| Adresses IP avec au moins un échec | 2 |
+| Adresses IP atteignant le seuil de 5 échecs | 1 |
+
+Ces valeurs sont déduites du jeu de données et de la règle implémentée. Elles ne constituent pas une mesure de performance des LLM.
+
+Pour reproduire le test depuis l'interface, importer le fichier `logs.json`, sélectionner un modèle et comparer les résultats calculés avec ceux de l'analyse IA. Un écart ou une affirmation non étayée doit être examiné, et non considéré comme une attaque avérée.
+
 ## Tests réalisés
 
 | Test | Résultat |
@@ -90,7 +129,7 @@ http://127.0.0.1:5000
 
 La clé API est stockée dans une variable d'environnement et ne doit pas être publiée sur GitHub.
 
-Les logs étant transmis à une API externe, il est recommandé d'utiliser uniquement des données fictives ou anonymisées.
+Même lorsque l'interface s'exécute en local, les logs fournis à l'outil sont transmis à l'API Groq. Utiliser uniquement des données fictives ou anonymisées et ne jamais envoyer de journaux confidentiels sans autorisation.
 
 L'intelligence artificielle constitue une aide à l'analyse et non une preuve qu'une attaque a eu lieu.
 
